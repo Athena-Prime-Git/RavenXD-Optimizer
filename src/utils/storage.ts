@@ -1,7 +1,7 @@
 import { AppSettings, SensitivityProfile, GameItem, OptimizationEngineState, TestResult } from '../types';
 import { getDefaultProfiles, getDefaultGames } from './optimizer';
 
-const STORAGE_KEYS = {
+export const STORAGE_KEYS = {
   PROFILES: 'ravenxd_profiles_v2',
   ACTIVE_PROFILE_ID: 'ravenxd_active_profile_id_v2',
   POINTER_SPEED: 'ravenxd_pointer_speed_v2',
@@ -14,6 +14,22 @@ const STORAGE_KEYS = {
   GAMES: 'ravenxd_games_v2',
   ACTIVE_DNS: 'ravenxd_active_dns_v2',
   TEST_HISTORY: 'ravenxd_test_history_v2',
+};
+
+export interface CalibrationValues {
+  pointerSpeed: number;
+  touchSensitivity: number;
+  aimAcceleration: number;
+  dragSmoothing: number;
+  gyroSensitivity: number;
+}
+
+export const defaultCalibration: CalibrationValues = {
+  pointerSpeed: 50,
+  touchSensitivity: 60,
+  aimAcceleration: 40,
+  dragSmoothing: 60,
+  gyroSensitivity: 45,
 };
 
 // Safe localStorage wrapper (acts like AsyncStorage for web)
@@ -59,6 +75,26 @@ export const storage = {
     } catch (e) {
       console.warn('Storage error:', e);
     }
+  },
+
+  getString: (key: string, defaultValue: string): string => {
+    try {
+      if (typeof window === 'undefined') return defaultValue;
+      const raw = localStorage.getItem(key);
+      return raw !== null ? raw : defaultValue;
+    } catch {
+      return defaultValue;
+    }
+  },
+
+  setString: (key: string, value: string): void => {
+    try {
+      if (typeof window !== 'undefined') {
+        localStorage.setItem(key, value);
+      }
+    } catch (e) {
+      console.warn('Storage error:', e);
+    }
   }
 };
 
@@ -88,6 +124,40 @@ export const defaultOptEngine: OptimizationEngineState = {
   netOptimizer: true,
 };
 
+export function loadStoredCalibration(): CalibrationValues {
+  return {
+    pointerSpeed: storage.getNumber(STORAGE_KEYS.POINTER_SPEED, defaultCalibration.pointerSpeed),
+    touchSensitivity: storage.getNumber(STORAGE_KEYS.TOUCH_SENSITIVITY, defaultCalibration.touchSensitivity),
+    aimAcceleration: storage.getNumber(STORAGE_KEYS.AIM_ACCELERATION, defaultCalibration.aimAcceleration),
+    dragSmoothing: storage.getNumber(STORAGE_KEYS.DRAG_SMOOTHING, defaultCalibration.dragSmoothing),
+    gyroSensitivity: storage.getNumber(STORAGE_KEYS.GYRO_SENSITIVITY, defaultCalibration.gyroSensitivity),
+  };
+}
+
+export function saveStoredCalibration(vals: CalibrationValues): void {
+  storage.setNumber(STORAGE_KEYS.POINTER_SPEED, vals.pointerSpeed);
+  storage.setNumber(STORAGE_KEYS.TOUCH_SENSITIVITY, vals.touchSensitivity);
+  storage.setNumber(STORAGE_KEYS.AIM_ACCELERATION, vals.aimAcceleration);
+  storage.setNumber(STORAGE_KEYS.DRAG_SMOOTHING, vals.dragSmoothing);
+  storage.setNumber(STORAGE_KEYS.GYRO_SENSITIVITY, vals.gyroSensitivity);
+}
+
+export function loadActiveProfileId(): string {
+  return storage.getString(STORAGE_KEYS.ACTIVE_PROFILE_ID, 'freefire-esports');
+}
+
+export function saveActiveProfileId(id: string): void {
+  storage.setString(STORAGE_KEYS.ACTIVE_PROFILE_ID, id);
+}
+
+export function loadActiveDnsId(): string {
+  return storage.getString(STORAGE_KEYS.ACTIVE_DNS, 'cloudflare');
+}
+
+export function saveActiveDnsId(id: string): void {
+  storage.setString(STORAGE_KEYS.ACTIVE_DNS, id);
+}
+
 export function loadStoredProfiles(): SensitivityProfile[] {
   const custom = storage.getItem<SensitivityProfile[]>(STORAGE_KEYS.PROFILES, []);
   const defaults = getDefaultProfiles();
@@ -102,7 +172,6 @@ export function loadStoredGames(): GameItem[] {
   const stored = storage.getItem<GameItem[]>(STORAGE_KEYS.GAMES, []);
   const defaults = getDefaultGames();
   if (!stored || stored.length === 0) return defaults;
-  // Merge defaults with stored custom settings
   return defaults.map(def => {
     const match = stored.find(s => s.id === def.id);
     return match ? { ...def, ...match } : def;
@@ -135,9 +204,13 @@ export function loadTestHistory(): TestResult[] {
 
 export function saveTestResult(result: TestResult): TestResult[] {
   const current = loadTestHistory();
-  const updated = [result, ...current].slice(0, 20); // keep last 20
+  const updated = [result, ...current].slice(0, 20);
   storage.setItem(STORAGE_KEYS.TEST_HISTORY, updated);
   return updated;
+}
+
+export function replaceTestHistory(history: TestResult[]): void {
+  storage.setItem(STORAGE_KEYS.TEST_HISTORY, history.slice(0, 20));
 }
 
 export function clearTestHistory(): void {
