@@ -1,4 +1,4 @@
-import { SensitivityPreset, SensitivityProfile, GameItem, DnsPreset, AppSettings, LivePerformanceMetrics } from '../types';
+import { SensitivityPreset, SensitivityProfile, GameItem, DnsPreset, OptimizationEngineState } from '../types';
 
 export const PRESET_CONFIGS: Record<SensitivityPreset, { pointerSpeed: number; touchSensitivity: number; aimAcceleration: number; dragSmoothing: number; gyroSensitivity: number }> = {
   LOW: { pointerSpeed: 20, touchSensitivity: 25, aimAcceleration: 20, dragSmoothing: 75, gyroSensitivity: 30 },
@@ -9,7 +9,7 @@ export const PRESET_CONFIGS: Record<SensitivityPreset, { pointerSpeed: number; t
 };
 
 /**
- * Calculates a combat score (0-100) based on responsiveness, system state, and latency
+ * Calculates a combat score (0-100) based on responsiveness, system state, engine toggles, and latency
  */
 export function calculateCombatScore(params: {
   pointerSpeed: number;
@@ -18,21 +18,40 @@ export function calculateCombatScore(params: {
   tournamentMode: boolean;
   batteryMode: 'performance' | 'balanced' | 'battery';
   ping: number;
+  optEngine?: OptimizationEngineState;
+  sniperPrecision?: boolean;
+  adaptiveSensitivity?: boolean;
 }): number {
-  const { pointerSpeed, touchSensitivity, isBoosted, tournamentMode, batteryMode, ping } = params;
+  const {
+    pointerSpeed,
+    touchSensitivity,
+    isBoosted,
+    tournamentMode,
+    batteryMode,
+    ping,
+    optEngine,
+    sniperPrecision,
+    adaptiveSensitivity,
+  } = params;
 
-  // Base from touch calibration (average of pointer & sensitivity)
-  let score = (pointerSpeed * 0.4) + (touchSensitivity * 0.4);
+  let score = (pointerSpeed * 0.35) + (touchSensitivity * 0.35);
 
-  // Boost and tournament mode multipliers
-  if (isBoosted) score += 12;
-  if (tournamentMode) score += 15;
+  if (isBoosted) score += 10;
+  if (tournamentMode) score += 12;
+  if (sniperPrecision) score += 2;
+  if (adaptiveSensitivity) score += 2;
 
-  // Battery mode impact
-  if (batteryMode === 'performance') score += 8;
+  if (optEngine) {
+    if (optEngine.touchResponse) score += 3;
+    if (optEngine.gpuTurbo) score += 3;
+    if (optEngine.cpuPriority) score += 3;
+    if (optEngine.ramCleaner) score += 2;
+    if (optEngine.netOptimizer) score += 2;
+  }
+
+  if (batteryMode === 'performance') score += 6;
   else if (batteryMode === 'battery') score -= 12;
 
-  // Latency penalty: low ping is rewarded, high ping reduces score
   if (ping <= 25) score += 5;
   else if (ping > 60) score -= Math.min(25, (ping - 60) * 0.4);
 
@@ -47,15 +66,16 @@ export function calculateTouchLatency(params: {
   rapidFireMode: boolean;
   isBoosted: boolean;
   lowEndSurvival: boolean;
+  touchResponseBoost?: boolean;
 }): number {
-  const { touchSensitivity, rapidFireMode, isBoosted, lowEndSurvival } = params;
+  const { touchSensitivity, rapidFireMode, isBoosted, lowEndSurvival, touchResponseBoost } = params;
 
-  // Standard smartphone base latency: 28ms - 38ms
-  let latency = 34 - (touchSensitivity * 0.16); // up to -16ms
+  let latency = 34 - (touchSensitivity * 0.16);
 
   if (rapidFireMode) latency -= 3.5;
   if (isBoosted) latency -= 4;
-  if (lowEndSurvival) latency += 2; // conservative polling to prevent frame stutter
+  if (touchResponseBoost) latency -= 2.5;
+  if (lowEndSurvival) latency += 2;
 
   return Math.max(6.5, Number(latency.toFixed(1)));
 }
@@ -69,13 +89,9 @@ export function scalePointerDelta(
   pointerSpeed: number,
   aimAcceleration: number
 ): { x: number; y: number; speedMultiplier: number } {
-  // Speed multiplier from 0.5x (at 0) to 2.5x (at 100)
   const baseScale = 0.5 + (pointerSpeed / 100) * 2.0;
-  
-  // Acceleration based on movement velocity magnitude
   const distance = Math.hypot(dx, dy);
   const accelFactor = 1 + ((aimAcceleration / 100) * (Math.min(distance, 50) / 50));
-  
   const finalMultiplier = baseScale * accelFactor;
 
   return {
@@ -85,9 +101,6 @@ export function scalePointerDelta(
   };
 }
 
-/**
- * Default Game Items matching the battle royale games
- */
 export function getDefaultGames(): GameItem[] {
   return [
     {
@@ -183,9 +196,6 @@ export function getDefaultGames(): GameItem[] {
   ];
 }
 
-/**
- * Default Gaming DNS Presets
- */
 export function getDefaultDnsPresets(): DnsPreset[] {
   return [
     {
@@ -236,9 +246,6 @@ export function getDefaultDnsPresets(): DnsPreset[] {
   ];
 }
 
-/**
- * Default preset profiles
- */
 export function getDefaultProfiles(): SensitivityProfile[] {
   return [
     {
@@ -283,9 +290,6 @@ export function getDefaultProfiles(): SensitivityProfile[] {
   ];
 }
 
-/**
- * AI Device Analysis based on browser hardware capabilities
- */
 export function generateAiRecommendation(hardware: {
   deviceMemoryGb?: number;
   hardwareConcurrency?: number;
