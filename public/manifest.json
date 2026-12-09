@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "RavenXD Optimizer",
+  "short_name": "RavenXD",
+  "description": "Battle Royale screen sensitivity, pointer speed, touch responsiveness, anti-lag and network ping optimizer for Free Fire, PUBG Mobile, and competitive shooters.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0A0A0F",
+  "theme_color": "#0A0A0F",
+  "categories": ["utilities", "games"],
+  "icons": [
+    {
+      "src": "/assets/aistudio/IMG_20261109_232825_12f6f1f8.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/aistudio/IMG_20261109_232825_12f6f1f8.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/aistudio/IMG_20261109_232825_12f6f1f8.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

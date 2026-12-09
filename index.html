@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <title>RavenXD Optimizer</title>
+    <meta name="description" content="Battle Royale screen sensitivity, pointer speed, touch responsiveness, anti-lag and network ping optimizer for Free Fire, PUBG Mobile, and competitive shooters." />
+    <meta property="og:title" content="RavenXD Optimizer" />
+    <meta property="og:description" content="Battle Royale screen sensitivity, pointer speed, touch responsiveness, anti-lag and network ping optimizer for Free Fire, PUBG Mobile, and competitive shooters." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#020603" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="icon" type="image/png" href="/assets/aistudio/IMG_20261109_232825_12f6f1f8.png" />
+    <link rel="apple-touch-icon" href="/assets/aistudio/IMG_20261109_232825_12f6f1f8.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="preload" as="image" href="/assets/aistudio/file_00000000642881f4bacd087658b1cee5_51539253.png" />
+    <meta property="og:image" content="/assets/aistudio/IMG_20261109_232825_12f6f1f8.png" />
+    <meta name="twitter:image" content="/assets/aistudio/IMG_20261109_232825_12f6f1f8.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Rajdhani:ital,wght@0,500;0,600;0,700;1,600;1,700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      #boot-splash {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        width: 100vw;
+        height: 100dvh;
+        background-color: #020603;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+      #boot-splash .boot-splash-bg {
+        display: none;
+      }
+      #boot-splash .boot-splash-img {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        display: block;
+      }
+      @media (min-aspect-ratio: 58/100) {
+        #boot-splash .boot-splash-bg {
+          display: block;
+          position: absolute;
+          inset: 0;
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          object-position: center;
+          transform: scale(1.1);
+          filter: blur(24px);
+          opacity: 0.45;
+        }
+        #boot-splash .boot-splash-img {
+          width: auto;
+          max-width: 100%;
+          height: 100%;
+          object-fit: contain;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-[#0A0A0F] text-slate-100 antialiased selection:bg-rose-500/30 selection:text-white overflow-x-hidden min-h-screen">
+    <div id="boot-splash" aria-hidden="true">
+      <img class="boot-splash-bg" src="/assets/aistudio/file_00000000642881f4bacd087658b1cee5_51539253.png" alt="" />
+      <img class="boot-splash-img" src="/assets/aistudio/file_00000000642881f4bacd087658b1cee5_51539253.png" alt="RavenXD Optimizer" />
+    </div>
+    <script>
+      if (window.location.search.indexOf('autostart=1') !== -1) {
+        var el = document.getElementById('boot-splash');
+        if (el) el.remove();
+      }
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+    <script>
+      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js').catch((err) => {
+            console.log('SW registration note:', err);
+          });
+        });
+      }
+    </script>
+  </body>
+</html>
+

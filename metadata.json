@@ -1,0 +1,6 @@
+{
+  "name": "RavenXD Optimizer",
+  "description": "Battle Royale screen sensitivity, pointer speed, touch responsiveness, anti-lag and network ping optimizer for Free Fire, PUBG Mobile, and competitive shooters.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

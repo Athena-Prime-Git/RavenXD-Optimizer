@@ -1,0 +1,459 @@
+import React, { useState, useEffect, useMemo } from 'react';
+import { 
+  Rocket, 
+  Wifi, 
+  Gauge, 
+  Timer, 
+  Cpu, 
+  Layers, 
+  Fingerprint, 
+  Flame, 
+  HardDrive, 
+  ShieldCheck, 
+  Radio, 
+  CheckCircle2, 
+  Server,
+  Zap,
+  TrendingDown
+} from 'lucide-react';
+import { OptimizationEngineState, DnsPreset, LivePerformanceMetrics } from '../types';
+
+interface BoostTabProps {
+  metrics: LivePerformanceMetrics;
+  optEngine: OptimizationEngineState;
+  onToggleEngineItem: (key: keyof OptimizationEngineState) => void;
+  dnsPresets: DnsPreset[];
+  activeDnsId: string;
+  onSelectDns: (id: string) => void;
+  onBoostNow: () => void;
+  isBoosting: boolean;
+}
+
+export const BoostTab: React.FC<BoostTabProps> = ({
+  metrics,
+  optEngine,
+  onToggleEngineItem,
+  dnsPresets,
+  activeDnsId,
+  onSelectDns,
+  onBoostNow,
+  isBoosting,
+}) => {
+  const [subTab, setSubTab] = useState<'anti_lag' | 'network'>('anti_lag');
+
+  // Ping History Buffer (30 data points for 30 seconds)
+  const [pingHistory, setPingHistory] = useState<number[]>([
+    38, 37, 36, 36, 35, 34, 34, 33, 33, 32, 
+    32, 33, 34, 33, 32, 31, 30, 29, 28, 27, 
+    26, 25, 24, 23, 22, 23, 24, 25, 24, 24
+  ]);
+
+  // Push new ping value periodically
+  useEffect(() => {
+    const timer = setInterval(() => {
+      // Simulate small realistic network fluctuation around current base ping
+      const jitterVariation = (Math.random() - 0.5) * 4;
+      const newPing = Math.max(12, Math.min(65, Math.round(metrics.ping + jitterVariation)));
+      setPingHistory((prev) => [...prev.slice(1), newPing]);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [metrics.ping]);
+
+  // Derived ping stats
+  const currentPing = pingHistory[pingHistory.length - 1] || metrics.ping;
+  const avgPing = Math.round(pingHistory.reduce((a, b) => a + b, 0) / pingHistory.length);
+  const minPing = Math.min(...pingHistory);
+  const maxPing = Math.max(...pingHistory);
+
+  // SVG Line Chart points calculation (30 points across width 320, height 100)
+  // Y scale: 0ms at y=95, 100ms at y=5
+  const chartWidth = 320;
+  const chartHeight = 100;
+
+  const points = useMemo(() => {
+    return pingHistory.map((val, idx) => {
+      const x = (idx / (pingHistory.length - 1)) * chartWidth;
+      const normalizedY = Math.min(100, Math.max(0, val));
+      const y = chartHeight - (normalizedY / 100) * (chartHeight - 10) - 5;
+      return { x, y, val };
+    });
+  }, [pingHistory]);
+
+  const pathD = useMemo(() => {
+    if (points.length === 0) return '';
+    return points.reduce((acc, pt, i) => {
+      return i === 0 ? `M ${pt.x} ${pt.y}` : `${acc} L ${pt.x} ${pt.y}`;
+    }, '');
+  }, [points]);
+
+  const areaD = useMemo(() => {
+    if (points.length === 0) return '';
+    const firstX = points[0].x;
+    const lastX = points[points.length - 1].x;
+    return `${pathD} L ${lastX} ${chartHeight} L ${firstX} ${chartHeight} Z`;
+  }, [pathD, points]);
+
+  // Engine toggles config
+  const engineItems: { key: keyof OptimizationEngineState; label: string; desc: string; icon: React.ElementType }[] = [
+    { key: 'touchResponse', label: 'Touch Response', desc: 'Reduce touch input latency to minimum', icon: Fingerprint },
+    { key: 'gpuTurbo', label: 'GPU Turbo', desc: 'Optimize frame delivery pipeline', icon: Flame },
+    { key: 'ramCleaner', label: 'RAM Cleaner', desc: 'Free background process memory', icon: HardDrive },
+    { key: 'cpuPriority', label: 'CPU Priority', desc: 'Boost CPU thread priority', icon: Cpu },
+    { key: 'thermalGuard', label: 'Thermal Guard', desc: 'Manage device temperature', icon: ShieldCheck },
+    { key: 'netOptimizer', label: 'Net Optimizer', desc: 'Reduce network packet latency', icon: Radio },
+  ];
+
+  return (
+    <div className="space-y-4 pb-20 animate-fadeIn">
+      {/* Top Sub-Navigation Tabs */}
+      <div className="bg-[#12121A] p-1 rounded-xl flex items-center border border-white/5">
+        <button
+          onClick={() => setSubTab('anti_lag')}
+          className={`flex-1 py-2 rounded-lg font-gamer text-xs font-bold tracking-wider flex items-center justify-center gap-1.5 transition-all ${
+            subTab === 'anti_lag'
+              ? 'bg-rose-950/80 text-rose-400 border border-rose-500/50 shadow-md shadow-rose-900/30'
+              : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          <Rocket className="w-3.5 h-3.5 text-rose-500" />
+          Anti-Lag
+        </button>
+
+        <button
+          onClick={() => setSubTab('network')}
+          className={`flex-1 py-2 rounded-lg font-gamer text-xs font-bold tracking-wider flex items-center justify-center gap-1.5 transition-all ${
+            subTab === 'network'
+              ? 'bg-rose-950/80 text-rose-400 border border-rose-500/50 shadow-md shadow-rose-900/30'
+              : 'text-slate-400 hover:text-white'
+          }`}
+        >
+          <Wifi className="w-3.5 h-3.5 text-cyan-400" />
+          Network
+        </button>
+      </div>
+
+      {subTab === 'anti_lag' ? (
+        /* ANTI-LAG SUB-TAB */
+        <div className="space-y-4">
+          {/* Big Tap to Boost Interactive Hero Button */}
+          <div className="flex flex-col items-center justify-center pt-2 pb-1">
+            <button
+              onClick={onBoostNow}
+              disabled={isBoosting}
+              className="group relative w-36 h-36 rounded-full flex flex-col items-center justify-center transition-all duration-300 focus:outline-none"
+            >
+              {/* Outer pulsing neon ring */}
+              <div className="absolute inset-0 rounded-full border-2 border-rose-500/40 animate-ping opacity-25"></div>
+              <div className="absolute -inset-1 rounded-full bg-gradient-to-tr from-rose-600 to-cyan-500 opacity-30 blur-md group-hover:opacity-60 transition-opacity"></div>
+              
+              {/* Main circular body */}
+              <div className="relative w-full h-full rounded-full bg-[#151624] border-2 border-rose-500/80 flex flex-col items-center justify-center shadow-[0_0_24px_rgba(244,63,94,0.35)] group-active:scale-95 transition-transform">
+                <Rocket className={`w-10 h-10 text-cyan-400 mb-1 transition-transform ${isBoosting ? 'animate-bounce text-emerald-400' : 'group-hover:scale-110'}`} />
+                <span className="font-gamer font-bold text-xs tracking-wider text-white uppercase">
+                  {isBoosting ? 'BOOSTING...' : 'BOOST'}
+                </span>
+              </div>
+            </button>
+
+            <div className="text-center mt-3">
+              <div className="font-gamer italic font-bold text-sm tracking-wider text-white">
+                TAP TO BOOST
+              </div>
+              <div className="text-[11px] text-slate-400">
+                Optimize CPU, GPU, RAM & touch response
+              </div>
+            </div>
+          </div>
+
+          {/* 4 Status Cards */}
+          <div className="grid grid-cols-2 gap-2.5">
+            {/* TOUCH RATE */}
+            <div className="bg-[#12121A] border border-white/5 rounded-xl p-3 flex flex-col justify-between">
+              <Gauge className="w-4 h-4 text-rose-500" />
+              <div className="mt-2">
+                <div className="font-mono text-xl font-bold text-white">{metrics.touchRate}Hz</div>
+                <div className="font-gamer text-[10px] tracking-wider text-slate-400 uppercase">TOUCH RATE</div>
+              </div>
+            </div>
+
+            {/* LATENCY */}
+            <div className="bg-[#12121A] border border-white/5 rounded-xl p-3 flex flex-col justify-between">
+              <Timer className="w-4 h-4 text-emerald-400" />
+              <div className="mt-2">
+                <div className="font-mono text-xl font-bold text-emerald-400">{metrics.touchLatency}ms</div>
+                <div className="font-gamer text-[10px] tracking-wider text-slate-400 uppercase">LATENCY</div>
+              </div>
+            </div>
+
+            {/* CPU OPT */}
+            <div className="bg-[#12121A] border border-white/5 rounded-xl p-3 flex flex-col justify-between">
+              <Cpu className="w-4 h-4 text-cyan-400" />
+              <div className="mt-2">
+                <div className="font-mono text-xl font-bold text-cyan-400">78%</div>
+                <div className="font-gamer text-[10px] tracking-wider text-slate-400 uppercase">CPU OPT</div>
+              </div>
+            </div>
+
+            {/* GPU RENDER */}
+            <div className="bg-[#12121A] border border-white/5 rounded-xl p-3 flex flex-col justify-between">
+              <Layers className="w-4 h-4 text-amber-400" />
+              <div className="mt-2">
+                <div className="font-mono text-xl font-bold text-amber-400">45fps</div>
+                <div className="font-gamer text-[10px] tracking-wider text-slate-400 uppercase">GPU RENDER</div>
+              </div>
+            </div>
+          </div>
+
+          {/* OPTIMIZATION ENGINE LIST */}
+          <div className="space-y-2">
+            <h2 className="font-gamer italic uppercase text-xs font-bold tracking-wider text-rose-500 px-1">
+              OPTIMIZATION ENGINE
+            </h2>
+
+            <div className="space-y-2">
+              {engineItems.map((item) => {
+                const Icon = item.icon;
+                const isActive = optEngine[item.key];
+                return (
+                  <div
+                    key={item.key}
+                    onClick={() => onToggleEngineItem(item.key)}
+                    className="bg-[#12121A] hover:bg-[#161722] transition-colors border border-white/5 rounded-xl p-3 flex items-center justify-between cursor-pointer"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="p-2 rounded-lg bg-white/5 text-cyan-400">
+                        <Icon className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <div className="font-gamer italic font-semibold text-sm text-white">
+                          {item.label}
+                        </div>
+                        <div className="text-[11px] text-slate-400">
+                          {item.desc}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      <span className={`text-[11px] font-mono px-2 py-0.5 rounded-full border ${
+                        isActive
+                          ? 'border-emerald-500/40 text-emerald-400 bg-emerald-950/30'
+                          : 'border-white/10 text-slate-500 bg-black/30'
+                      }`}>
+                        {isActive ? 'Active' : 'Idle'}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Maximum Performance Bottom Banner */}
+          <div className="relative overflow-hidden rounded-xl bg-gradient-to-r from-purple-950/50 via-slate-900 to-cyan-950/50 border border-white/10 p-3.5 flex items-center justify-between">
+            <div>
+              <div className="font-gamer italic font-bold text-sm tracking-wide text-white">
+                Maximum Performance
+              </div>
+              <div className="text-[11px] text-slate-300">
+                Unlock full gaming potential for tournament play
+              </div>
+            </div>
+            <Rocket className="w-8 h-8 text-cyan-400 opacity-80" />
+          </div>
+        </div>
+      ) : (
+        /* NETWORK SUB-TAB */
+        <div className="space-y-4">
+          {/* PING HISTORY Real-Time SVG Line Graph Card */}
+          <div className="bg-[#12121A] border border-white/5 rounded-2xl p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="font-gamer italic uppercase text-xs font-bold tracking-wider text-cyan-400">
+                PING HISTORY
+              </h2>
+              {/* Legend with colored zones */}
+              <div className="flex items-center gap-2.5 text-[10px] font-mono">
+                <span className="flex items-center gap-1 text-emerald-400">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400"></span> &lt;30ms
+                </span>
+                <span className="flex items-center gap-1 text-amber-400">
+                  <span className="w-2 h-2 rounded-full bg-amber-400"></span> 30-60
+                </span>
+                <span className="flex items-center gap-1 text-rose-500">
+                  <span className="w-2 h-2 rounded-full bg-rose-500"></span> &gt;60ms
+                </span>
+              </div>
+            </div>
+
+            {/* SVG Real-Time Graph */}
+            <div className="relative bg-[#0d0e15] rounded-xl p-2 border border-white/5 overflow-hidden">
+              {/* Zone horizontal guide lines */}
+              <div className="absolute inset-x-2 top-[35%] border-b border-dashed border-rose-500/25 pointer-events-none"></div>
+              <div className="absolute inset-x-2 top-[65%] border-b border-dashed border-amber-500/25 pointer-events-none"></div>
+
+              <div className="w-full flex justify-end">
+                <svg
+                  viewBox={`0 0 ${chartWidth} ${chartHeight}`}
+                  className="w-full h-32 overflow-visible"
+                >
+                  <defs>
+                    <linearGradient id="pingLineGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#10B981" />
+                      <stop offset="70%" stopColor="#22D3EE" />
+                      <stop offset="100%" stopColor="#10B981" />
+                    </linearGradient>
+                    <linearGradient id="pingAreaGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stopColor="#10B981" stopOpacity="0.3" />
+                      <stop offset="100%" stopColor="#10B981" stopOpacity="0.0" />
+                    </linearGradient>
+                  </defs>
+
+                  {/* Area fill */}
+                  <path d={areaD} fill="url(#pingAreaGradient)" />
+
+                  {/* Line path */}
+                  <path
+                    d={pathD}
+                    fill="none"
+                    stroke="url(#pingLineGradient)"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+
+                  {/* Current point pulsing dot */}
+                  {points.length > 0 && (
+                    <circle
+                      cx={points[points.length - 1].x}
+                      cy={points[points.length - 1].y}
+                      r="4"
+                      className="fill-emerald-400 stroke-[#0d0e15] stroke-2 animate-pulse"
+                    />
+                  )}
+                </svg>
+              </div>
+
+              {/* Time stamps */}
+              <div className="flex justify-between text-[9px] text-slate-500 font-mono pt-1 px-1">
+                <span>-30s</span>
+                <span>-15s</span>
+                <span className="text-emerald-400">now</span>
+              </div>
+            </div>
+
+            {/* 4 Ping Summary Metrics */}
+            <div className="grid grid-cols-4 gap-2 text-center pt-1 border-t border-white/5">
+              <div>
+                <div className="font-mono text-base font-bold text-emerald-400">{currentPing}ms</div>
+                <div className="font-gamer text-[9px] tracking-wider text-slate-400 uppercase">CURRENT</div>
+              </div>
+              <div>
+                <div className="font-mono text-base font-bold text-cyan-400">{avgPing}ms</div>
+                <div className="font-gamer text-[9px] tracking-wider text-slate-400 uppercase">AVG</div>
+              </div>
+              <div>
+                <div className="font-mono text-base font-bold text-emerald-400">{minPing}ms</div>
+                <div className="font-gamer text-[9px] tracking-wider text-slate-400 uppercase">MIN</div>
+              </div>
+              <div>
+                <div className="font-mono text-base font-bold text-rose-400">{maxPing}ms</div>
+                <div className="font-gamer text-[9px] tracking-wider text-slate-400 uppercase">MAX</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Central Big Real-time Ping Box */}
+          <div className="bg-[#12121A] border border-white/5 rounded-2xl p-5 text-center flex flex-col items-center justify-center space-y-1">
+            <TrendingDown className="w-6 h-6 text-emerald-400" />
+            <div className="font-gamer text-5xl font-bold tracking-tight text-emerald-400">
+              {currentPing}ms
+            </div>
+            <div className="font-gamer text-xs font-semibold tracking-widest text-slate-400 uppercase">
+              REAL-TIME PING
+            </div>
+            <div className="flex items-center gap-4 text-xs font-mono text-slate-300 pt-2">
+              <span>{metrics.jitter}ms <span className="text-slate-500 font-sans">JITTER</span></span>
+              <span>•</span>
+              <span>{metrics.packetLoss}% <span className="text-slate-500 font-sans">PKT LOSS</span></span>
+            </div>
+          </div>
+
+          {/* GAMING DNS LIST */}
+          <div className="space-y-2">
+            <h2 className="font-gamer italic uppercase text-xs font-bold tracking-wider text-rose-500 px-1">
+              GAMING DNS
+            </h2>
+
+            <div className="space-y-2">
+              {dnsPresets.map((dns) => {
+                const isSelected = activeDnsId === dns.id;
+                return (
+                  <div
+                    key={dns.id}
+                    onClick={() => onSelectDns(dns.id)}
+                    className={`bg-[#12121A] hover:bg-[#161722] transition-all border rounded-xl p-3 flex items-center justify-between cursor-pointer ${
+                      isSelected
+                        ? 'border-cyan-500/60 shadow-md shadow-cyan-500/10 bg-cyan-950/20'
+                        : 'border-white/5'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={`p-2 rounded-lg ${isSelected ? 'bg-cyan-500/20 text-cyan-400' : 'bg-white/5 text-slate-400'}`}>
+                        <Server className="w-4 h-4" />
+                      </div>
+                      <div>
+                        <div className="font-gamer italic font-semibold text-sm text-white">
+                          {dns.name}
+                        </div>
+                        <div className="font-mono text-[11px] text-slate-400">
+                          {dns.primary} / {dns.secondary}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] font-sans text-slate-400 bg-white/5 px-2 py-0.5 rounded border border-white/5">
+                        {dns.region}
+                      </span>
+                      <div className={`w-4 h-4 rounded-full border flex items-center justify-center ${
+                        isSelected ? 'border-cyan-400 bg-cyan-400' : 'border-slate-600'
+                      }`}>
+                        {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-slate-950"></div>}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Bottom Radar Animation Area */}
+          <div className="relative h-28 rounded-2xl bg-[#0a0c14] border border-white/5 overflow-hidden flex items-center justify-center">
+            {/* Concentric rings */}
+            <div className="absolute w-24 h-24 rounded-full border border-emerald-500/20"></div>
+            <div className="absolute w-44 h-44 rounded-full border border-emerald-500/15"></div>
+            <div className="absolute w-64 h-64 rounded-full border border-emerald-500/10"></div>
+            <div className="absolute inset-x-0 h-px bg-emerald-500/20"></div>
+            <div className="absolute inset-y-0 w-px bg-emerald-500/20"></div>
+
+            {/* Rotating radar sweep */}
+            <div
+              className="absolute w-44 h-44 rounded-full origin-center animate-radar pointer-events-none"
+              style={{
+                background: 'conic-gradient(from 0deg, rgba(16, 185, 129, 0.4) 0deg, transparent 60deg, transparent 360deg)',
+              }}
+            ></div>
+
+            {/* Blips */}
+            <div className="absolute w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#10b981] animate-ping" style={{ top: '35%', left: '42%' }}></div>
+            <div className="absolute w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-[0_0_6px_#06b6d4]" style={{ top: '60%', left: '68%' }}></div>
+
+            <div className="relative z-10 text-[10px] font-mono text-emerald-400/80 bg-black/50 px-2 py-0.5 rounded border border-emerald-500/20">
+              RADAR ACTIVE · ROUTING CLEAN
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
