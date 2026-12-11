@@ -1,23 +1,26 @@
-import React, { useState } from 'react';
-import { 
-  Plus, 
-  Gamepad2, 
-  Settings, 
-  Play, 
-  Zap, 
-  Flame, 
-  Target, 
-  Shield, 
-  Crosshair, 
-  Trophy, 
-  Trash2, 
-  Check,
-  CheckCircle2
+import React, { useState, useEffect } from 'react';
+import {
+  Plus,
+  Gamepad2,
+  Settings,
+  Play,
+  Zap,
+  Flame,
+  Target,
+  Shield,
+  Crosshair,
+  Trophy,
+  Trash2,
+  Bot,
 } from 'lucide-react';
+import { AppLauncher } from '@capacitor/app-launcher';
+import { Capacitor } from '@capacitor/core';
 import { GameItem, SensitivityProfile, DnsPreset, LivePerformanceMetrics } from '../types';
+import { generateAiRecommendation } from '../utils/optimizer';
 import { GameConfigModal } from './GameConfigModal';
 import { CreateProfileModal } from './CreateProfileModal';
 import { GameLaunchSimulationModal } from './GameLaunchSimulationModal';
+import { AiCoachModal } from './AiCoachModal';
 
 interface GamesTabProps {
   games: GameItem[];
@@ -32,6 +35,8 @@ interface GamesTabProps {
   onEmergencyFix: () => void;
   currentPointerSpeed: number;
   currentTouchSens: number;
+  onApplyAiRecommendation?: (rec: ReturnType<typeof generateAiRecommendation>) => void;
+  onQuickFixScenario?: (scenario: 'overshoot' | 'lag_heat' | 'high_ping' | 'sniper') => void;
 }
 
 export const GamesTab: React.FC<GamesTabProps> = ({
@@ -47,22 +52,50 @@ export const GamesTab: React.FC<GamesTabProps> = ({
   onEmergencyFix,
   currentPointerSpeed,
   currentTouchSens,
+  onApplyAiRecommendation,
+  onQuickFixScenario,
 }) => {
   const [isCreateProfileOpen, setIsCreateProfileOpen] = useState(false);
+  const [isAiCoachOpen, setIsAiCoachOpen] = useState(false);
   const [configTargetGame, setConfigTargetGame] = useState<GameItem | null>(null);
   const [launchingGame, setLaunchingGame] = useState<GameItem | null>(null);
+  const [installedMap, setInstalledMap] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    const checkInstalledGames = async () => {
+      if (!Capacitor.isNativePlatform()) return;
+      const results: Record<string, boolean> = {};
+      for (const g of games) {
+        try {
+          const { value } = await AppLauncher.canOpenUrl({ url: g.packageName });
+          results[g.id] = value;
+        } catch {
+          results[g.id] = false;
+        }
+      }
+      setInstalledMap(results);
+    };
+    checkInstalledGames();
+  }, [games]);
 
   const customProfiles = profiles.filter((p) => p.isCustom);
 
   const getIconForType = (type: string) => {
     switch (type) {
-      case 'flame': return Flame;
-      case 'target': return Target;
-      case 'zap': return Zap;
-      case 'shield': return Shield;
-      case 'crosshair': return Crosshair;
-      case 'trophy': return Trophy;
-      default: return Gamepad2;
+      case 'flame':
+        return Flame;
+      case 'target':
+        return Target;
+      case 'zap':
+        return Zap;
+      case 'shield':
+        return Shield;
+      case 'crosshair':
+        return Crosshair;
+      case 'trophy':
+        return Trophy;
+      default:
+        return Gamepad2;
     }
   };
 
@@ -74,29 +107,33 @@ export const GamesTab: React.FC<GamesTabProps> = ({
 
   return (
     <div className="space-y-4 pb-20 animate-fadeIn">
-      {/* Header */}
       <div className="flex items-center justify-between px-1">
         <div>
-          <h2 className="font-gamer text-2xl font-bold tracking-wider text-white">
-            Games
-          </h2>
+          <h2 className="font-gamer text-2xl font-bold tracking-wider text-white">Games</h2>
           <p className="text-xs text-slate-400 italic">Launch with custom profiles</p>
         </div>
 
-        {/* Plus Button to add custom profile */}
-        <button
-          onClick={() => setIsCreateProfileOpen(true)}
-          className="w-8 h-8 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center shadow-lg shadow-rose-600/40 transition-transform active:scale-95"
-          title="Create Custom Profile"
-        >
-          <Plus className="w-5 h-5" />
-        </button>
-      </div>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setIsAiCoachOpen(true)}
+            className="px-3 h-8 rounded-full bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/50 text-cyan-300 font-gamer font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-cyan-500/20 transition-transform active:scale-95"
+            title="Open AI Tactical Coach"
+          >
+            <Bot className="w-4 h-4" />
+            <span>AI COACH</span>
+          </button>
 
-      {/* CUSTOM PROFILES SECTION */}
+          <button
+            onClick={() => setIsCreateProfileOpen(true)}
+            className="w-8 h-8 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center shadow-lg shadow-rose-600/40 transition-transform active:scale-95"
+            title="Create Custom Profile"
+          >
+            <Plus className="w-5 h-5" />
+          </button>
+        </div>
+      </div>
       <div className="space-y-2">
         {customProfiles.length === 0 ? (
-          /* Empty state matching Screenshot 6 */
           <div
             onClick={() => setIsCreateProfileOpen(true)}
             className="bg-[#12121A] hover:bg-[#161722] border border-dashed border-white/10 rounded-2xl p-6 text-center cursor-pointer transition-colors flex flex-col items-center justify-center space-y-2 group"
@@ -114,7 +151,6 @@ export const GamesTab: React.FC<GamesTabProps> = ({
             </div>
           </div>
         ) : (
-          /* List of custom profiles */
           <div className="space-y-2">
             {customProfiles.map((cp) => {
               const Icon = getIconForType(cp.iconName || 'flame');
@@ -167,7 +203,6 @@ export const GamesTab: React.FC<GamesTabProps> = ({
         )}
       </div>
 
-      {/* BATTLE ROYALE GAMES LIST */}
       <div className="space-y-2">
         <h2 className="font-gamer italic uppercase text-xs font-bold tracking-wider text-rose-500 px-1">
           BATTLE ROYALE GAMES
@@ -176,12 +211,12 @@ export const GamesTab: React.FC<GamesTabProps> = ({
         <div className="space-y-2">
           {games.map((game) => {
             const Icon = getIconForType(game.iconType);
+            const isInstalled = installedMap[game.id] ?? game.installed;
             return (
               <div
                 key={game.id}
                 className="bg-[#12121A] hover:bg-[#151624] border border-white/5 rounded-xl p-2.5 flex items-center justify-between transition-colors"
               >
-                {/* Game Info */}
                 <div className="flex items-center gap-3 min-w-0 flex-1">
                   <div
                     className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
@@ -190,8 +225,13 @@ export const GamesTab: React.FC<GamesTabProps> = ({
                     <Icon className="w-5 h-5" style={{ color: game.accentColor }} />
                   </div>
                   <div className="min-w-0 pr-2">
-                    <div className="font-gamer italic font-bold text-sm text-white truncate">
-                      {game.name}
+                    <div className="font-gamer italic font-bold text-sm text-white truncate flex items-center gap-1.5">
+                      <span>{game.name}</span>
+                      {isInstalled && (
+                        <span className="text-[8px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-mono px-1.5 py-0.2 rounded">
+                          INSTALLED
+                        </span>
+                      )}
                     </div>
                     <div className="font-mono text-[10px] text-slate-400 truncate">
                       {game.packageName}
@@ -199,12 +239,10 @@ export const GamesTab: React.FC<GamesTabProps> = ({
                   </div>
                 </div>
 
-                {/* Game Action Buttons */}
                 <div className="flex items-center gap-1.5 shrink-0">
-                  {/* Auto-Boost button */}
                   <button
                     onClick={(e) => handleToggleAutoBoost(e, game)}
-                    title={game.autoBoost ? "Auto-Boost Enabled" : "Auto-Boost Disabled"}
+                    title={game.autoBoost ? 'Auto-Boost Enabled' : 'Auto-Boost Disabled'}
                     className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors ${
                       game.autoBoost
                         ? 'bg-cyan-950/50 text-cyan-400 border border-cyan-500/40'
@@ -214,7 +252,6 @@ export const GamesTab: React.FC<GamesTabProps> = ({
                     <Zap className="w-3.5 h-3.5" />
                   </button>
 
-                  {/* Settings Gear button -> opens GameConfigModal */}
                   <button
                     onClick={() => setConfigTargetGame(game)}
                     title="Configure Game Settings"
@@ -223,7 +260,6 @@ export const GamesTab: React.FC<GamesTabProps> = ({
                     <Settings className="w-3.5 h-3.5" />
                   </button>
 
-                  {/* Play Launch button */}
                   <button
                     onClick={() => setLaunchingGame(game)}
                     title="Launch Game with Optimizer"
@@ -239,12 +275,13 @@ export const GamesTab: React.FC<GamesTabProps> = ({
         </div>
       </div>
 
-      {/* Bottom Battle Ready Banner */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-purple-950/40 via-[#12121A] to-rose-950/40 border border-white/10 p-4 flex items-center justify-between">
         <div className="flex-1 pr-3">
           <div className="font-gamer italic font-bold text-base text-white tracking-wider flex items-center gap-1.5">
             <span>Battle Ready</span>
-            <span className="text-[9px] bg-rose-500/20 text-rose-400 font-mono px-1.5 py-0.5 rounded border border-rose-500/30">ESPORTS</span>
+            <span className="text-[9px] bg-rose-500/20 text-rose-400 font-mono px-1.5 py-0.5 rounded border border-rose-500/30">
+              ESPORTS
+            </span>
           </div>
           <div className="text-[11px] text-slate-300">
             All 9 BR titles calibrated for tournament touch response
@@ -257,7 +294,6 @@ export const GamesTab: React.FC<GamesTabProps> = ({
         />
       </div>
 
-      {/* Modals */}
       <CreateProfileModal
         isOpen={isCreateProfileOpen}
         onClose={() => setIsCreateProfileOpen(false)}
@@ -279,9 +315,24 @@ export const GamesTab: React.FC<GamesTabProps> = ({
         isOpen={!!launchingGame}
         onClose={() => setLaunchingGame(null)}
         game={launchingGame}
-        profile={profiles.find((p) => p.id === (launchingGame?.customProfileId || activeProfileId)) || profiles[0] || null}
+        profile={
+          profiles.find((p) => p.id === (launchingGame?.customProfileId || activeProfileId)) ||
+          profiles[0] ||
+          null
+        }
         metrics={metrics}
         onEmergencyFix={onEmergencyFix}
+      />
+
+      <AiCoachModal
+        isOpen={isAiCoachOpen}
+        onClose={() => setIsAiCoachOpen(false)}
+        onApplyRecommendation={(rec) => {
+          if (onApplyAiRecommendation) onApplyAiRecommendation(rec);
+        }}
+        onQuickFixScenario={(scenario) => {
+          if (onQuickFixScenario) onQuickFixScenario(scenario);
+        }}
       />
     </div>
   );
