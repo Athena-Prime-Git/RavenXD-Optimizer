@@ -1,7 +1,7 @@
 {
   "name": "ravenxd-optimizer",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite --port=3000 --host=0.0.0.0",
@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@capacitor/android": "^7.1.0",
+    "@capacitor/app-launcher": "^7.0.0",
     "@capacitor/core": "^7.1.0",
     "@google/genai": "^2.4.0",
     "@tailwindcss/vite": "^4.3.3",
