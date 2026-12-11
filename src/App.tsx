@@ -326,7 +326,33 @@ export default function App() {
     setBoostSuccessToast(`Applied AI Esports Tuning for ${rec.tier}!`);
     setTimeout(() => setBoostSuccessToast(null), 3000);
   };
-
+  const handleQuickFixScenario = (scenario: 'overshoot' | 'lag_heat' | 'high_ping' | 'sniper') => {
+    triggerHaptic(50);
+    if (scenario === 'overshoot') {
+      setAimAcceleration(35);
+      setDragSmoothing(72);
+      setBoostSuccessToast('AI Fix: Aim Overshoot Stabilized!');
+    } else if (scenario === 'lag_heat') {
+      setSettings((prev) => ({
+        ...prev,
+        lowEndSurvival: true,
+        thermalThrottleGuard: true,
+        fpsStabilizer: true,
+      }));
+      setOptEngine((prev) => ({ ...prev, thermalGuard: true, ramCleaner: true }));
+      setBoostSuccessToast('AI Fix: Thermal & FPS Stabilizer Active!');
+    } else if (scenario === 'high_ping') {
+      setActiveDnsId('cloudflare');
+      setOptEngine((prev) => ({ ...prev, netOptimizer: true }));
+      setBoostSuccessToast('AI Fix: Cloudflare Gaming DNS & Net Optimizer Active!');
+    } else if (scenario === 'sniper') {
+      setPointerSpeed(55);
+      setSettings((prev) => ({ ...prev, sniperPrecision: true }));
+      setBoostSuccessToast('AI Fix: Sniper Precision Mode Enabled!');
+    }
+    setTimeout(() => setBoostSuccessToast(null), 3000);
+  };
+  
   const handleResetAllSettings = () => {
     triggerHaptic(60);
     if (window.confirm('Reset all RavenXD sensitivity, profiles and engine settings to default?')) {
@@ -549,6 +575,9 @@ export default function App() {
               onEmergencyFix={handleEmergencyFix}
               currentPointerSpeed={pointerSpeed}
               currentTouchSens={touchSensitivity}
+                            onApplyAiRecommendation={handleApplyAiRecommendation}
+              onQuickFixScenario={handleQuickFixScenario}
+              
             />
           )}
 
