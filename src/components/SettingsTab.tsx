@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { AppSettings, SensitivityProfile, TestResult } from '../types';
 import { generateAiRecommendation } from '../utils/optimizer';
+import { DeviceCapabilitiesCard } from './DeviceCapabilitiesCard';
 
 interface SettingsTabProps {
   settings: AppSettings;
@@ -92,6 +93,8 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
         </h2>
         <p className="text-xs text-slate-400 italic">Advanced configuration</p>
       </div>
+
+      <DeviceCapabilitiesCard />
 
       {/* CURRENT STATUS CARD */}
       <div className="bg-[#12121A] border border-white/5 rounded-2xl p-4 flex items-center justify-between">
