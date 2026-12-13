@@ -1,145 +1,264 @@
-# RavenXD Optimizer
+<div align="center">
 
-> **Optimize · Boost · Dominate** — A mobile-first Battle Royale touch calibration, reflex training, and gaming utility Progressive Web App (PWA) designed for fast-paced shooter titles.
+<img src="public/assets/aistudio/IMG_20261109_232825_12f6f1f8.png" alt="RavenXD Optimizer emblem" width="180" />
 
-RavenXD Optimizer combines real browser-based multi-touch diagnostics, aim-reflex drills, profile management, and offline PWA support with a non-root tactical gaming dashboard. It does **not** modify game files, inject code, or violate game policies.
+# RAVENXD OPTIMIZER
 
----
+### PLAY SMART. TEST YOUR TOUCH. OWN YOUR SETUP.
 
-## Core Capabilities: Functional vs. Simulated
+A mobile-first gaming utility built for touch diagnostics, reflex practice, custom profiles, and a focused gaming experience.
 
-Because RavenXD Optimizer runs inside a browser/PWA sandbox without root access or native Android system APIs, features are split cleanly between **working web/PWA functionality** and **UI simulations**:
+<br/>
 
-### Fully Functional in the Current Web/PWA Environment
-- **Launch Splash Screen & App Shell:** Immediate edge-to-edge pre-hydration splash display (`#boot-splash` + `SplashScreen.tsx`) with aspect-aware scaling, non-blocking resource checks, smooth fade transition, and single-launch session behavior.
-- **Offline PWA Support:** Service Worker (`public/sw.js`, cache `ravenxd-cache-v4`) precaches the app shell, Web App Manifest, icons, splash artwork, and built Vite JS/CSS bundles on install for offline launches.
-- **Interactive Touch Lab — Test Arena:**
-  - Real multi-touch and pointer coordinate tracking (`PointerEvent` with `pointerId` rings).
-  - 5-second Tap Speed Test (`taps/sec`) and live swipe velocity (`px/s`) measurement.
-  - 8-target Aim Reflex Drill timed with `performance.now()`.
-  - Persistent Test History stored in `localStorage` (`ravenxd_test_history_v2`, up to 20 entries).
-- **Custom Profiles & Per-Game Configuration Storage:** Create, select, and delete custom sensitivity profiles (`ravenxd_profiles_v2`) and save per-game configurations (`ravenxd_games_v2`) including auto-boost flags, assigned profiles, DNS presets, and sensitivity override values.
-- **Device Feedback & Visual Modes:**
-  - Tactile vibration feedback via `navigator.vibrate()` on supported mobile browsers.
-  - In-app **Night Gaming Mode** warm color filter.
-  - Responsive **Phone Frame / Wide View** layout toggle.
-- **Backup & Restore:** Export local settings, profiles, game configs, and test history to JSON (`ravenxd-backup-YYYY-MM-DD.json`) and restore backups from file.
+[![Version](https://img.shields.io/badge/version-2.1.0-8b5cf6?style=for-the-badge)](package.json)
+[![React](https://img.shields.io/badge/React-19-61dafb?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5+-3178c6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![PWA](https://img.shields.io/badge/PWA-Ready-7c3aed?style=for-the-badge&logo=pwa&logoColor=white)](https://web.dev/explore/progressive-web-apps)
 
-### UI Simulations & Visual Telemetry Only
-- **Dashboard Telemetry (`CPU LOAD`, `RAM USAGE`, `EST. FPS`, `TEMP`):** Periodic simulated fluctuations (`2000ms` interval) and static UI metrics (`36°C`, `CPU OPT 78%`, `GPU RENDER 45fps`).
-- **One-Tap Boost, Emergency Fix & Optimization Engine Toggles:** Visual feedback, confetti animation, and simulated metric adjustments; does **not** free OS memory, boost CPU/GPU clocks, or kill background Android processes.
-- **Touch Sensitivity & Pointer Speed Sliders:** Adjust in-app telemetry formulas (`Combat Score` and estimated touch latency) and local profile presets; does **not** change Android system `POINTER_SPEED` or hardware touch polling rate.
-- **Ping Monitor, Radar & Gaming DNS Presets:** Plots simulated latency around the selected preset's baseline (`Google`, `Cloudflare`, `Gaming Asia`, `Gaming EU`, `Gaming NA`); does **not** run ICMP probes or alter system/VPN DNS routing.
-- **Game Detection, Launcher & Floating HUD:** Displays a curated list of 9 Battle Royale titles, launches an interactive in-app target-practice simulation rather than external Android APKs, and renders the floating HUD/crosshair strictly inside the RavenXD viewport.
-- **Smart Settings & AI Hardware Tuner:** Uses available Chromium properties (`navigator.deviceMemory`, `navigator.hardwareConcurrency`) with defaults to suggest a sensitivity tier; toggles such as **Focus Mode**, **Edge Rejection**, **Palm Rejection**, **Thermal Throttle Guard**, and **FPS Stabilizer** are stored as UI preferences without OS-level hooks.
+<br/>
+
+**Designed for mobile. Built around transparency. Made to keep improving.**
+
+</div>
 
 ---
 
-## Architecture & Tech Stack
+## THE RAVEN EXPERIENCE
+
+RavenXD Optimizer brings practical touch-testing tools, customizable gaming profiles, and a responsive dashboard together in one mobile-friendly app.
+
+It is designed to help players explore their device's browser-level touch interaction, practice reaction timing, organize game-specific preferences, and keep their settings backed up.
+
+> **A note on honesty:** RavenXD includes both functional browser features and simulated performance telemetry. Simulated CPU, RAM, FPS, temperature, and network values are visual estimates for the app experience, not measurements from Android system services. The app does not promise to increase hardware performance.
+
+## SCREEN GALLERY
+
+<div align="center">
+
+<table>
+<tr>
+<td width="50%" align="center">
+<img src="public/assets/aistudio/Screenshot_2026-11-09-22-34-12-568_app.onspace.ai_1ba70536.jpg" alt="RavenXD Optimizer app screen 1" width="100%" />
+<br/><sub><b>01 · Dashboard</b></sub>
+</td>
+<td width="50%" align="center">
+<img src="public/assets/aistudio/Screenshot_2026-11-09-22-34-55-217_app.onspace.ai_c777e9fc.jpg" alt="RavenXD Optimizer app screen 2" width="100%" />
+<br/><sub><b>02 · Touch Lab</b></sub>
+</td>
+</tr>
+<tr>
+<td width="50%" align="center">
+<img src="public/assets/aistudio/Screenshot_2026-11-09-22-35-07-514_app.onspace.ai_cf5f775d.jpg" alt="RavenXD Optimizer app screen 3" width="100%" />
+<br/><sub><b>03 · Gaming Tools</b></sub>
+</td>
+<td width="50%" align="center">
+<img src="public/assets/aistudio/Screenshot_2026-11-09-22-35-13-380_app.onspace.ai_2a8896ed.jpg" alt="RavenXD Optimizer app screen 4" width="100%" />
+<br/><sub><b>04 · Settings & Profiles</b></sub>
+</td>
+</tr>
+</table>
+
+</div>
+
+## CORE FEATURES
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### TOUCH LAB
+- Multi-touch and pointer tracking
+- Tap-speed test
+- Swipe-velocity measurement
+- Timed reflex target practice
+- Saved test history
+
+</td>
+<td width="50%" valign="top">
+
+### CUSTOM PROFILES
+- Create and manage profiles
+- Per-game configuration
+- Sensitivity and pointer preferences
+- Preset selection
+- Local profile persistence
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+### GAMING DASHBOARD
+- Responsive mobile interface
+- Visual performance dashboard
+- Gaming modes and preferences
+- In-app floating HUD
+- Night Gaming Mode
+
+</td>
+<td width="50%" valign="top">
+
+### BACKUP & PWA
+- Export settings to JSON
+- Restore local backups
+- Installable PWA experience
+- Service Worker asset caching
+- Offline app-shell support
+
+</td>
+</tr>
+</table>
+
+## FUNCTIONALITY, WITHOUT THE HYPE
+
+RavenXD separates features that interact with real browser capabilities from visual simulations.
+
+| Capability | Current behavior |
+|:--|:--|
+| Multi-touch diagnostics | Real browser pointer-event tracking |
+| Tap and swipe tests | Measured from user interaction and elapsed time |
+| Reflex practice | Interactive timed in-app exercise |
+| Profiles and preferences | Saved locally in browser storage |
+| Backup and restore | JSON export/import |
+| Vibration feedback | Uses browser vibration support where available |
+| CPU, RAM, FPS and temperature cards | Simulated dashboard telemetry |
+| Boost and emergency-fix feedback | UI-level simulation, not Android system optimization |
+| Ping and DNS panels | Preset-based visual estimates, not live network diagnostics |
+| Floating HUD | Displayed inside the RavenXD app, not over other apps |
+
+**Platform boundary:** A standard browser/PWA cannot independently change Android CPU/GPU governors, system pointer speed, hardware touch sampling, other apps' memory, or device-wide DNS routing. RavenXD does not modify third-party game files or memory.
+
+## TECHNOLOGY STACK
+
+<div align="center">
+
+[![Tech Stack](https://skillicons.dev/icons?i=react,typescript,vite,tailwind,html,css,capacitor,git,github&perline=5)](https://skillicons.dev)
+
+</div>
 
 | Layer | Technology |
-| :--- | :--- |
-| **Framework** | React 19 + TypeScript |
-| **Build Tool** | Vite 8 (`@vitejs/plugin-react`) |
-| **Styling** | Tailwind CSS v4 (`@tailwindcss/vite`) |
-| **UI & Animation** | `lucide-react`, `motion`, `canvas-confetti` |
-| **Persistence** | Browser `localStorage` (`src/utils/storage.ts`) + JSON import/export |
-| **PWA Layer** | `public/manifest.json` + `public/sw.js` (stale-while-revalidate & offline fallback) |
-| **APK Readiness** | Starter `capacitor.config.json` (`com.ravenxd.optimizer`, `webDir: "dist"`) |
+|:--|:--|
+| UI framework | React 19 |
+| Language | TypeScript |
+| Build system | Vite |
+| Styling | Tailwind CSS |
+| Icons & motion | Lucide React, Motion |
+| Visual effects | Canvas Confetti |
+| Local persistence | Browser localStorage |
+| PWA | Web App Manifest + Service Worker |
+| Native bridge dependencies | Capacitor 7 |
 
-### Project Structure
+## PROJECT STRUCTURE
 
 ```text
-├── index.html                   # PWA metadata, pre-hydration #boot-splash & SW registration
-├── capacitor.config.json        # Starter Capacitor config pointing to dist/
+RavenXD-Optimizer/
 ├── public/
-│   ├── manifest.json            # Standalone PWA manifest & app icons
-│   ├── sw.js                    # Service Worker (offline asset precaching)
-│   └── assets/aistudio/         # Splash screen artwork and app icon assets
-└── src/
-    ├── App.tsx                  # Root state, tabs, telemetry loop, backup & splash lifecycle
-    ├── components/
-    │   ├── SplashScreen.tsx     # Edge-to-edge animated launch splash overlay
-    │   ├── Header.tsx           # Status strip, Tournament/Boost badges & Install/APK trigger
-    │   ├── BottomNav.tsx        # 5-tab mobile navigation & floating HUD toggle
-    │   ├── DashboardTab.tsx     # Combat Score ring, performance cards & in-game panel preview
-    │   ├── TouchLabTab.tsx      # Sensitivity presets, sliders & multi-touch Test Arena
-    │   ├── BoostTab.tsx         # Anti-Lag engine toggles, Ping History graph & DNS presets
-    │   ├── GamesTab.tsx         # Custom profiles & 9-game Battle Royale launcher list
-    │   ├── SettingsTab.tsx      # Power mode, touch/smart toggles, AI Tuner & test history
-    │   ├── FloatingGameOverlay.tsx
-    │   ├── GameConfigModal.tsx
-    │   ├── GameLaunchSimulationModal.tsx
-    │   ├── CreateProfileModal.tsx
-    │   └── PublishModal.tsx
-    ├── hooks/
-    │   └── usePWAInstall.ts     # beforeinstallprompt & standalone detection hook
-    ├── types/
-    │   └── index.ts
-    └── utils/
-        ├── optimizer.ts         # Score/latency formulas, defaults & unit-tested helpers
-        ├── splash.ts            # Splash launch, readiness & aspect-ratio scaling logic
-        └── storage.ts           # localStorage persistence wrappers
+│   ├── assets/aistudio/     # App artwork and screen captures
+│   ├── manifest.json        # PWA manifest
+│   └── sw.js                # Service Worker and offline caching
+├── src/
+│   ├── components/          # App interface and feature components
+│   ├── hooks/               # Reusable React hooks
+│   ├── types/               # TypeScript types
+│   ├── utils/               # Storage, calculations and helpers
+│   ├── App.tsx              # Main application state and layout
+│   ├── index.css            # Global styles
+│   └── main.tsx             # Application entry point
+├── capacitor.config.json
+├── index.html
+├── package.json
+└── vite.config.ts
 ```
 
----
+## RUN LOCALLY
 
-## PWA Installation & Offline Support
+### Requirements
+- Node.js 20 or newer
+- npm (or Bun)
 
-### Installing on a Mobile Device (User Guide)
-1. Open the deployed RavenXD Optimizer HTTPS URL in **Android Chrome** (or Safari on iOS).
-2. In the app header (or **Settings** tab), tap **INSTALL / APK** — or open your browser menu (`⋮` on Android Chrome, **Share** on iOS Safari).
-3. Select **Install app** / **Add to Home screen**.
-4. RavenXD Optimizer installs with its custom icon and launches in standalone full-screen mode without browser URL bars.
-
-### How Offline Caching Works
-- On initial load, `index.html` registers `/sw.js`.
-- During installation, `sw.js` caches `/`, `/index.html`, `/manifest.json`, the app icon, the splash image, and the built `/assets/*.js` and `/assets/*.css` files referenced in `index.html`.
-- Requests are matched with `{ ignoreVary: true }` and served from cache immediately while refreshing same-origin assets in the background.
-- When offline, external Google Fonts CSS cannot be fetched and the UI gracefully falls back to local system fonts.
-
----
-
-## Development Setup
-
-### Prerequisites
-- Node.js 20+ and npm
-
-### Commands
+### Setup
 
 ```bash
+# Clone the repository
+git clone https://github.com/Athena-Prime-Git/RavenXD-Optimizer.git
+
+# Enter the project folder
+cd RavenXD-Optimizer
+
 # Install dependencies
 npm install
 
-# Start the development server on port 3000
+# Start the development server
 npm run dev
+```
 
-# Run TypeScript type checking
+### Useful commands
+
+```bash
+# TypeScript validation
 npm run lint
 
-# Run unit tests (optimizer & splash helpers)
-npx tsx --test src/utils/splash.test.ts src/utils/optimizer.test.ts
-
-# Build the production bundle into dist/
+# Production build
 npm run build
 
-# Preview the production build locally (recommended for testing Service Worker offline behavior)
+# Preview the production build
 npm run preview
 ```
 
+## PWA INSTALLATION
+
+1. Open the deployed HTTPS app URL in a supported browser.
+2. Open the browser menu or use the app's installation prompt when available.
+3. Choose **Install app** or **Add to Home screen**.
+4. Launch RavenXD from your home screen.
+
+Offline availability depends on the app shell and assets having been cached successfully during a previous online visit. Some external resources may remain unavailable without an internet connection.
+
+## PRIVACY & DATA
+
+- Profiles, preferences, and test history are stored locally in browser storage.
+- The app provides JSON backup and restore for supported local data.
+- Keep exported backup files somewhere private and secure.
+- Browser storage can be cleared by the user or the operating system.
+
+## ROADMAP
+
+RavenXD is an evolving project. Areas of continued development include:
+
+- More reliable cross-device touch testing
+- Clearer separation of live measurements and estimated values
+- Improved accessibility and responsive layouts
+- Better profile and backup management
+- Responsible Android integration using supported platform APIs
+
+## CONTRIBUTING
+
+Ideas, bug reports, and constructive feedback are welcome. If you find an issue, please include:
+- Device and operating-system version
+- Browser and app version
+- Steps to reproduce the issue
+- Screenshots or logs when relevant
+
+Please avoid sharing passwords, API keys, personal information, or private account data in public issues.
+
+## PROJECT PRINCIPLES
+
+**Transparency. Compatibility. Responsible development.**
+
+RavenXD is intended to be useful across a broad range of devices, without requiring root access or tampering with third-party games. Features should be described according to what they actually do, not what a dashboard animation might suggest.
+
 ---
 
-## Current Limitations
+<div align="center">
 
-- **No Native Android System Optimization:** Standard web apps and PWAs cannot modify Android system pointer speed, CPU/GPU governors, background app memory, or hardware touch polling rates.
-- **No Real RAM/CPU Boosting:** Boost and Emergency Fix actions only update simulated UI metrics.
-- **No Actual DNS Routing:** Selecting a Gaming DNS preset does not create a local Android `VpnService` tunnel or change device DNS settings.
-- **No External Game Launching or Cross-App Overlay:** Launching a game opens an in-app target-practice simulation, and the floating HUD renders only inside the RavenXD browser/PWA window (not on top of external games).
-- **Web-Layer Persistence Notes:** Global sensitivity sliders, active profile selection, and active DNS selection reset to defaults on reload unless saved inside a custom profile or per-game configuration; JSON backup import currently restores profiles, games, settings, `pointerSpeed`, and `touchSensitivity`.
-- **Native Packaging:** Although `capacitor.config.json` is included, Capacitor npm packages and the native `/android` Gradle wrapper are not yet added to the repository.
+### 🦅 RAVENXD OPTIMIZER
 
----
+**TEST YOUR TOUCH. TUNE YOUR EXPERIENCE.**
 
-## Policy & Safety Note
+Built by **Athena Raven XD**
 
-RavenXD Optimizer operates strictly at the web/PWA UI layer and **does not** read, hook, patch, or modify third-party game files or memory.
+[![Repository](https://img.shields.io/badge/GitHub-Explore%20Repository-181717?style=for-the-badge&logo=github)](https://github.com/Athena-Prime-Git/RavenXD-Optimizer)
+
+<sub>Independent project · Built to learn, tested to improve.</sub>
+
+</div>
