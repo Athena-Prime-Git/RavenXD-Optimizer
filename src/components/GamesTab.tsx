@@ -211,7 +211,7 @@ export const GamesTab: React.FC<GamesTabProps> = ({
         <div className="space-y-2">
           {games.map((game) => {
             const Icon = getIconForType(game.iconType);
-            const isInstalled = installedMap[game.id] ?? game.installed;
+            const isInstalled = installedMap[game.id] ?? (Capacitor.isNativePlatform() ? false : game.installed);
             return (
               <div
                 key={game.id}
