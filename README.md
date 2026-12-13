@@ -33,32 +33,7 @@ It is designed to help players explore their device's browser-level touch intera
 
 ## SCREEN GALLERY
 
-<div align="center">
-
-<table>
-<tr>
-<td width="50%" align="center">
-<img src="public/assets/aistudio/Screenshot_2026-11-09-22-34-12-568_app.onspace.ai_1ba70536.jpg" alt="RavenXD Optimizer app screen 1" width="100%" />
-<br/><sub><b>01 · Dashboard</b></sub>
-</td>
-<td width="50%" align="center">
-<img src="public/assets/aistudio/Screenshot_2026-11-09-22-34-55-217_app.onspace.ai_c777e9fc.jpg" alt="RavenXD Optimizer app screen 2" width="100%" />
-<br/><sub><b>02 · Touch Lab</b></sub>
-</td>
-</tr>
-<tr>
-<td width="50%" align="center">
-<img src="public/assets/aistudio/Screenshot_2026-11-09-22-35-07-514_app.onspace.ai_cf5f775d.jpg" alt="RavenXD Optimizer app screen 3" width="100%" />
-<br/><sub><b>03 · Gaming Tools</b></sub>
-</td>
-<td width="50%" align="center">
-<img src="public/assets/aistudio/Screenshot_2026-11-09-22-35-13-380_app.onspace.ai_2a8896ed.jpg" alt="RavenXD Optimizer app screen 4" width="100%" />
-<br/><sub><b>04 · Settings & Profiles</b></sub>
-</td>
-</tr>
-</table>
-
-</div>
+*Updated app screenshots will be added here soon.*
 
 ## CORE FEATURES
 
