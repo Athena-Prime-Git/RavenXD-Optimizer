@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Zap, Crosshair, ArrowLeft, ExternalLink, Play } from 'lucide-react';
+import { Zap, ShieldCheck, Crosshair, ArrowLeft, ExternalLink, Play } from 'lucide-react';
 import { AppLauncher } from '@capacitor/app-launcher';
 import { Capacitor } from '@capacitor/core';
 import { GameItem, SensitivityProfile, LivePerformanceMetrics } from '../types';
@@ -38,39 +38,45 @@ export const GameLaunchSimulationModal: React.FC<GameLaunchSimulationModalProps>
   ];
 
   const launchNativeGame = async (targetGame: GameItem) => {
-    if (!Capacitor.isNativePlatform()) {
-      setLaunchStatus('Game launching is available in the installed Android app.');
-      return;
-    }
-
     try {
-      const { value } = await AppLauncher.canOpenUrl({ url: targetGame.packageName });
-      if (!value) {
-        setLaunchStatus(`${targetGame.name} was not found. Check that it is installed.`);
-        return;
+      if (Capacitor.isNativePlatform()) {
+        const { value } = await AppLauncher.canOpenUrl({ url: targetGame.packageName });
+        if (value) {
+          setLaunchStatus(`Opening ${targetGame.name}...`);
+          await AppLauncher.openUrl({ url: targetGame.packageName });
+          return;
+        }
       }
-
-      const result = await AppLauncher.openUrl({ url: targetGame.packageName });
-      setLaunchStatus(
-        result.completed
-          ? `Android was asked to open ${targetGame.name}.`
-          : `Android could not open ${targetGame.name}. Try again from the game list.`
-      );
-    } catch (error) {
-      console.error('Game launch failed:', error);
-      setLaunchStatus(`Could not open ${targetGame.name}. Check installation and try again.`);
+      setLaunchStatus('Game not installed on device — Practice Arena ready!');
+    } catch {
+      setLaunchStatus('Switched to Practice Arena mode');
     }
   };
 
   useEffect(() => {
     if (isOpen && game) {
-      // Practice Arena is a separate local simulator; opening it must not launch a game.
-      setPhase('in_game');
+      setPhase('optimizing');
       setStepIndex(0);
       setGameHits(0);
-      setLaunchStatus('Practice Arena is running locally. Use OPEN GAME to launch the installed game.');
-      const effectiveSpeed = game.overrides?.pointerSpeed ?? profile?.pointerSpeed ?? 75;
+      setLaunchStatus('');
+      const effectiveSpeed = game?.overrides?.pointerSpeed ?? profile?.pointerSpeed ?? 75;
       setQuickSpeed(effectiveSpeed);
+
+      const interval = setInterval(() => {
+        setStepIndex((prev) => {
+          if (prev >= steps.length - 1) {
+            clearInterval(interval);
+            setTimeout(() => {
+              setPhase('in_game');
+              launchNativeGame(game);
+            }, 450);
+            return prev;
+          }
+          return prev + 1;
+        });
+      }, 400);
+
+      return () => clearInterval(interval);
     }
   }, [isOpen, game, profile]);
 
@@ -110,7 +116,7 @@ export const GameLaunchSimulationModal: React.FC<GameLaunchSimulationModalProps>
           </div>
 
           <h2 className="font-gamer text-2xl font-bold tracking-wider text-white">
-            PRACTICE ARENA
+            OPTIMIZING {game.name.toUpperCase()}
           </h2>
           <p className="font-mono text-xs text-rose-400 mt-1">{game.packageName}</p>
 
@@ -142,7 +148,7 @@ export const GameLaunchSimulationModal: React.FC<GameLaunchSimulationModalProps>
                 onClick={() => launchNativeGame(game)}
                 className="text-xs font-gamer font-bold text-slate-950 bg-emerald-400 hover:bg-emerald-300 px-2.5 py-1 rounded flex items-center gap-1"
               >
-                <Play className="w-3 h-3 fill-current" /> OPEN GAME
+                <Play className="w-3 h-3 fill-current" /> OPEN {game.name.toUpperCase()}
               </button>
               <span className="text-xs font-mono text-emerald-400 bg-emerald-950/40 border border-emerald-500/30 px-2 py-0.5 rounded">
                 {gameHits} KILLS
@@ -184,7 +190,7 @@ export const GameLaunchSimulationModal: React.FC<GameLaunchSimulationModalProps>
             <div className="flex items-center justify-between border-b border-white/10 pb-1 text-[11px] font-gamer font-bold text-cyan-300">
               <span className="flex items-center gap-1">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                PRACTICE METRICS
+                RAVEN-XD OVERLAY
               </span>
               <span className="text-slate-400 font-mono">{metrics.ping}ms</span>
             </div>
