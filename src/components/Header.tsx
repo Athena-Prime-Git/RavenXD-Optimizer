@@ -20,31 +20,23 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   return (
     <header className="px-4 pt-3 pb-2 border-b border-white/5 bg-[#0A0A0F]/90 backdrop-blur sticky top-0 z-30">
-      {/* Top micro status indicator simulating Android status bar */}
-      <div className="flex items-center justify-between text-[11px] text-slate-400 font-mono mb-1.5 px-0.5">
-        <div className="flex items-center gap-2">
-          <span>22:36</span>
-          <span className="text-[10px] bg-rose-500/20 text-rose-400 px-1 rounded font-sans font-semibold">4.02 KB/s</span>
-          <span className="text-[10px] bg-emerald-500/20 text-emerald-400 px-1 rounded font-sans font-semibold">VPN 4G</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={onOpenPublish}
-            title="Install App or Export APK"
-            className="flex items-center gap-1 text-[10px] text-emerald-400 hover:text-emerald-300 px-1.5 py-0.5 rounded bg-emerald-950/40 hover:bg-emerald-900/60 border border-emerald-500/30 transition-colors font-sans font-semibold"
-          >
-            <span>INSTALL / APK</span>
-          </button>
-          <button
-            onClick={onTogglePhoneFrame}
-            title={phoneFrameView ? "Switch to Wide Responsive View" : "Switch to Mobile Phone View"}
-            className="flex items-center gap-1 text-[10px] text-slate-400 hover:text-white px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/10 transition-colors"
-          >
-            <Smartphone className="w-2.5 h-2.5 text-cyan-400" />
-            <span>{phoneFrameView ? "Phone Frame" : "Wide View"}</span>
-          </button>
-          <span>41%</span>
-        </div>
+      {/* App actions only. Real device status information belongs to Android's system bar. */}
+      <div className="flex items-center justify-end gap-2 mb-2 px-0.5">
+        <button
+          onClick={onOpenPublish}
+          title="Install App or Export APK"
+          className="flex items-center gap-1 text-[10px] text-emerald-400 hover:text-emerald-300 px-1.5 py-0.5 rounded bg-emerald-950/40 hover:bg-emerald-900/60 border border-emerald-500/30 transition-colors font-sans font-semibold"
+        >
+          <span>INSTALL / APK</span>
+        </button>
+        <button
+          onClick={onTogglePhoneFrame}
+          title={phoneFrameView ? "Switch to Wide Responsive View" : "Switch to Mobile Phone View"}
+          className="flex items-center gap-1 text-[10px] text-slate-400 hover:text-white px-1.5 py-0.5 rounded bg-white/5 hover:bg-white/10 transition-colors"
+        >
+          <Smartphone className="w-2.5 h-2.5 text-cyan-400" />
+          <span>{phoneFrameView ? "Phone Frame" : "Wide View"}</span>
+        </button>
       </div>
 
       {/* Main Header Brand Row */}
