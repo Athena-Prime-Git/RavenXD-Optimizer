@@ -27,11 +27,11 @@ if (!fs.existsSync(rootGradlePath) || !fs.existsSync(appGradlePath)) {
 // Enable Kotlin only in the app module. Capacitor and third-party modules stay untouched.
 let rootGradle = fs.readFileSync(rootGradlePath, 'utf8');
 if (!rootGradle.includes('kotlin-gradle-plugin')) {
-  const dependencyBlock = /(buildscript\\s*\\{[\\s\\S]*?dependencies\\s*\\{)/;
+  const dependencyBlock = /(buildscript\s*\{[\s\S]*?dependencies\s*\{)/;
   if (!dependencyBlock.test(rootGradle)) fail('Could not locate buildscript dependencies in android/build.gradle.');
   rootGradle = rootGradle.replace(
     dependencyBlock,
-    "$1\\n        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.21'"
+    "$1\n        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.0.21'"
   );
   fs.writeFileSync(rootGradlePath, rootGradle);
 }
@@ -41,10 +41,10 @@ if (!appGradle.includes("kotlin-android") && !appGradle.includes("org.jetbrains.
   if (appGradle.includes("apply plugin: 'com.android.application'")) {
     appGradle = appGradle.replace(
       "apply plugin: 'com.android.application'",
-      "apply plugin: 'com.android.application'\\napply plugin: 'kotlin-android'"
+      "apply plugin: 'com.android.application'\napply plugin: 'kotlin-android'"
     );
   } else if (appGradle.includes('plugins {')) {
-    appGradle = appGradle.replace('plugins {', "plugins {\\n    id 'org.jetbrains.kotlin.android' version '2.0.21'");
+    appGradle = appGradle.replace('plugins {', "plugins {\n    id 'org.jetbrains.kotlin.android' version '2.0.21'");
   } else {
     fail('Could not safely add Kotlin support to app/build.gradle.');
   }
@@ -61,15 +61,15 @@ if (!mainActivity.includes('RavenDevicePlugin')) {
   }
   mainActivity = mainActivity.replace(
     'import com.getcapacitor.BridgeActivity;',
-    'import com.getcapacitor.BridgeActivity;\\nimport android.os.Bundle;\\nimport com.ravenxd.optimizer.RavenDevicePlugin;'
+    'import com.getcapacitor.BridgeActivity;\nimport android.os.Bundle;\nimport com.ravenxd.optimizer.RavenDevicePlugin;'
   );
 
-  const classPattern = /public class MainActivity extends BridgeActivity\\s*\\{/;
+  const classPattern = /public class MainActivity extends BridgeActivity\s*\{/;
   if (!classPattern.test(mainActivity)) fail('Could not locate MainActivity class declaration.');
 
   mainActivity = mainActivity.replace(
     classPattern,
-    'public class MainActivity extends BridgeActivity {\\n    @Override\\n    public void onCreate(Bundle savedInstanceState) {\\n        registerPlugin(RavenDevicePlugin.class);\\n        super.onCreate(savedInstanceState);\\n    }'
+    'public class MainActivity extends BridgeActivity {\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(RavenDevicePlugin.class);\n        super.onCreate(savedInstanceState);\n    }'
   );
   fs.writeFileSync(mainActivityPath, mainActivity);
 }
