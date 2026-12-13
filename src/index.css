@@ -75,3 +75,27 @@
 .animate-glow {
   animation: pulseGlow 2.5s ease-in-out infinite;
 }
+
+
+/* Keep the Capacitor web view clear of Android display cutouts and system bars. */
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+html {
+  min-height: 100dvh;
+}
+
+body {
+  min-height: 100dvh;
+  margin: 0;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+#root {
+  min-height: 100dvh;
+}
