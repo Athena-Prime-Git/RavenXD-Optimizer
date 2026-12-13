@@ -37,6 +37,33 @@ jobs:
           fi
           npx cap sync android
 
+      - name: Declare supported game packages for Android 11+
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          content = manifest.read_text(encoding="utf-8")
+          packages = [
+              "com.dts.freefireth",
+              "com.dts.freefiremax",
+              "com.tencent.ig",
+              "com.activision.callofduty.shooter",
+              "com.epicgames.fortnite",
+              "com.ea.gp.apexlegendsmobilefps",
+              "com.pubg.newstate",
+              "com.activision.warzone",
+              "com.garena.deltaforce",
+          ]
+          if "<queries>" not in content:
+              queries = "    <queries>\\n" + "".join(
+                  f'        <package android:name="{package}" />\\n'
+                  for package in packages
+              ) + "    </queries>\\n"
+              content = content.replace("<application", queries + "    <application", 1)
+              manifest.write_text(content, encoding="utf-8")
+          PY
+
       - name: Build Debug APK
         run: |
           cd android
