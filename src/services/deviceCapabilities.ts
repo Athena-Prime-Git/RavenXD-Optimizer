@@ -115,9 +115,11 @@ export const getDeviceCapabilitySnapshot = (): DeviceCapabilitySnapshot => {
     {
       id: 'device-telemetry',
       title: 'Native device telemetry',
-      status: isNative ? 'not_integrated' : 'unavailable',
+      status: isNative && Capacitor.isPluginAvailable('RavenDevice') ? 'available' : isNative ? 'not_integrated' : 'unavailable',
       access: 'standard',
-      description: 'A native Android telemetry bridge has not been implemented yet.',
+      description: isNative && Capacitor.isPluginAvailable('RavenDevice')
+        ? 'The RavenDevice native bridge can read basic device information from the Android SDK.'
+        : 'A native Android device information bridge is not present in this build.',
       limitation: 'CPU load, whole-device RAM, battery and thermal readings must come from supported native APIs.',
     },
     {
