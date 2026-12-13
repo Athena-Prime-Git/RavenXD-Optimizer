@@ -457,7 +457,7 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-screen bg-[#07070C] text-slate-100 flex flex-col items-center justify-start ${
+      className={`min-h-[100dvh] bg-[#07070C] text-slate-100 flex flex-col items-center justify-start ${
         settings.nightGamingMode ? 'sepia-[0.25] hue-rotate-[340deg]' : ''
       }`}
     >
@@ -465,7 +465,7 @@ export default function App() {
       <div className="fixed inset-0 pointer-events-none opacity-30 cyber-grid z-0"></div>
 
       <div
-        className={`w-full transition-all duration-300 relative z-10 flex flex-col min-h-screen ${
+        className={`w-full transition-all duration-300 relative z-10 flex flex-col min-h-[100dvh] ${
           phoneFrameView
             ? 'max-w-md bg-[#0A0A0F] shadow-2xl border-x border-white/5 my-0 md:my-4 md:rounded-3xl overflow-hidden'
             : 'max-w-4xl bg-[#0A0A0F] px-2 shadow-2xl'
