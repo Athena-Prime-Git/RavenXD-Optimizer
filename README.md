@@ -143,3 +143,15 @@ npm run preview
 ## Policy & Safety Note
 
 RavenXD Optimizer operates strictly at the web/PWA UI layer and **does not** read, hook, patch, or modify third-party game files or memory.
+
+
+## Device Capability Foundation
+
+The Android capability architecture is being developed incrementally. The first implementation lives in `src/services/deviceCapabilities.ts` and reports only capabilities that can be verified from the current runtime.
+
+- Standard mode remains the baseline and does not require root.
+- Shizuku and root are reported as not integrated until native Kotlin bridges are implemented.
+- Device telemetry is never populated with invented values.
+- The initial audit and remediation plan are documented in `docs/INITIAL_CAPABILITY_AUDIT.md`.
+
+This foundation does not yet perform privileged system optimization. It is the detection layer for later native features.
