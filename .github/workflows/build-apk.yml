@@ -49,13 +49,21 @@ jobs:
               project.buildscript.repositories.configureEach { repository ->
                   if (repository instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository &&
                       repository.url.toString().contains("repo.maven.apache.org")) {
-                      repository.setUrl("https://repo1.maven.org/maven2/")
+                      repository.setUrl("https://maven-central.storage.googleapis.com/maven2/")
+                  }
+                  if (repository instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository &&
+                      repository.url.toString().contains("repo1.maven.org")) {
+                      repository.setUrl("https://maven-central.storage.googleapis.com/maven2/")
                   }
               }
               project.repositories.configureEach { repository ->
                   if (repository instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository &&
                       repository.url.toString().contains("repo.maven.apache.org")) {
-                      repository.setUrl("https://repo1.maven.org/maven2/")
+                      repository.setUrl("https://maven-central.storage.googleapis.com/maven2/")
+                  }
+                  if (repository instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository &&
+                      repository.url.toString().contains("repo1.maven.org")) {
+                      repository.setUrl("https://maven-central.storage.googleapis.com/maven2/")
                   }
               }
           }
