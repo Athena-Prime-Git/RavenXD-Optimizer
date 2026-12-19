@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X, Sliders, Zap, Wifi, ShieldCheck, Flame, RotateCcw } from 'lucide-react';
 import { GameItem, SensitivityProfile, DnsPreset } from '../types';
 
@@ -19,19 +19,34 @@ export const GameConfigModal: React.FC<GameConfigModalProps> = ({
   dnsPresets,
   onSaveGameConfig,
 }) => {
-  if (!isOpen || !game) return null;
-
-  const [autoBoost, setAutoBoost] = useState(game.autoBoost ?? true);
-  const [selectedProfileId, setSelectedProfileId] = useState(game.customProfileId || profiles[0]?.id || '');
-  const [selectedDnsId, setSelectedDnsId] = useState(game.dnsPresetId || 'cloudflare');
-  const [hasOverrides, setHasOverrides] = useState(!!game.overrides);
+  const [autoBoost, setAutoBoost] = useState(game?.autoBoost ?? true);
+  const [selectedProfileId, setSelectedProfileId] = useState(game?.customProfileId || profiles[0]?.id || '');
+  const [selectedDnsId, setSelectedDnsId] = useState(game?.dnsPresetId || 'cloudflare');
+  const [hasOverrides, setHasOverrides] = useState(!!game?.overrides);
 
   // Overrides state
-  const [pointerSpeed, setPointerSpeed] = useState(game.overrides?.pointerSpeed ?? 75);
-  const [touchSensitivity, setTouchSensitivity] = useState(game.overrides?.touchSensitivity ?? 85);
-  const [aimAcceleration, setAimAcceleration] = useState(game.overrides?.aimAcceleration ?? 50);
-  const [dragSmoothing, setDragSmoothing] = useState(game.overrides?.dragSmoothing ?? 45);
-  const [gyroSensitivity, setGyroSensitivity] = useState(game.overrides?.gyroSensitivity ?? 65);
+  const [pointerSpeed, setPointerSpeed] = useState(game?.overrides?.pointerSpeed ?? 75);
+  const [touchSensitivity, setTouchSensitivity] = useState(game?.overrides?.touchSensitivity ?? 85);
+  const [aimAcceleration, setAimAcceleration] = useState(game?.overrides?.aimAcceleration ?? 50);
+  const [dragSmoothing, setDragSmoothing] = useState(game?.overrides?.dragSmoothing ?? 45);
+  const [gyroSensitivity, setGyroSensitivity] = useState(game?.overrides?.gyroSensitivity ?? 65);
+
+  // Keep the form state in sync when the modal opens or a different game is selected.
+  useEffect(() => {
+    if (!isOpen || !game) return;
+
+    setAutoBoost(game.autoBoost ?? true);
+    setSelectedProfileId(game.customProfileId || profiles[0]?.id || '');
+    setSelectedDnsId(game.dnsPresetId || 'cloudflare');
+    setHasOverrides(!!game.overrides);
+    setPointerSpeed(game.overrides?.pointerSpeed ?? 75);
+    setTouchSensitivity(game.overrides?.touchSensitivity ?? 85);
+    setAimAcceleration(game.overrides?.aimAcceleration ?? 50);
+    setDragSmoothing(game.overrides?.dragSmoothing ?? 45);
+    setGyroSensitivity(game.overrides?.gyroSensitivity ?? 65);
+  }, [isOpen, game, profiles]);
+
+  if (!isOpen || !game) return null;
 
   const handleSave = () => {
     const updated: GameItem = {
