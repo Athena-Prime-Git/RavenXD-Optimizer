@@ -150,7 +150,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
             src={SPLASH_IMAGE_SRC}
             alt=""
             aria-hidden="true"
-            className="absolute inset-0 w-full h-full object-cover object-center scale-110 blur-2xl opacity-45 pointer-events-none"
+            className="absolute inset-0 w-full h-full object-cover object-center scale-110 blur-2xl opacity-45 pointer-events-none splash-backdrop-motion"
           />
           <div
             aria-hidden="true"
@@ -167,11 +167,19 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
         onError={handleImageReady}
         draggable={false}
         className={
-          scaleMode === 'cover'
-            ? 'relative z-10 w-full h-full object-cover object-center block'
-            : 'relative z-10 h-full w-auto max-w-full object-contain object-center block'
+          `splash-artwork-motion ${
+            scaleMode === 'cover'
+              ? 'relative z-10 w-full h-full object-cover object-center block'
+              : 'relative z-10 h-full w-auto max-w-full object-contain object-center block'
+          }`
         }
       />
+      <div className="splash-loader" role="status" aria-label="RavenXD Optimizer is loading">
+        <span className="splash-loader-label">INITIALIZING</span>
+        <span className="splash-loader-track" aria-hidden="true">
+          <span className="splash-loader-fill" />
+        </span>
+      </div>
     </div>
   );
 };
