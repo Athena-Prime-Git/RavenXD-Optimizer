@@ -44,16 +44,32 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          for attempt in 1 2 3; do
-            if ./gradlew assembleDebug --no-daemon; then
+          cat > ../gradle-mirror.init.gradle <<'EOF'
+          gradle.beforeProject { project ->
+              project.buildscript.repositories.configureEach { repository ->
+                  if (repository instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository &&
+                      repository.url.toString().contains("repo.maven.apache.org")) {
+                      repository.setUrl("https://repo1.maven.org/maven2/")
+                  }
+              }
+              project.repositories.configureEach { repository ->
+                  if (repository instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository &&
+                      repository.url.toString().contains("repo.maven.apache.org")) {
+                      repository.setUrl("https://repo1.maven.org/maven2/")
+                  }
+              }
+          }
+          EOF
+          for attempt in 1 2 3 4 5; do
+            if ./gradlew assembleDebug --no-daemon --init-script ../gradle-mirror.init.gradle; then
               exit 0
             fi
-            if [ "$attempt" -lt 3 ]; then
-              echo "Gradle build failed; retrying dependency resolution in 30 seconds ($attempt/3)"
-              sleep 30
+            if [ "$attempt" -lt 5 ]; then
+              echo "Gradle build failed; retrying dependency resolution in 60 seconds ($attempt/5)"
+              sleep 60
             fi
           done
-          echo "Gradle build failed after 3 attempts"
+          echo "Gradle build failed after 5 attempts"
           exit 1
 
       - name: Upload RavenXD APK
